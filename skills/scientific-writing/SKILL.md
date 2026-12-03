@@ -47,15 +47,16 @@ These come from Paul's own corrections to a manuscript draft. They apply to ever
 
 - Analysis-repo terms never reach the reader. Examples: donor-separate, study tier, cohort tier, dataset-region, list path, T1–T6, "the sixth kind", route names, option letters.
 - Give things plain names, defined once: "datasets with no donors in common", "counting each study once", "no difference, or too small to be useful".
-- Figure panels get a short title that states the finding. Axis labels follow the pattern WHAT (HOW). Each panel says what one point, bar or line is.
-- No vague gesture verbs in titles ("follows cell type"). Name the finding and the direction.
+- Figure panel titles say what is plotted, in whatever way saves the reader the most effort. The figure's title in the legend can say what the figure shows. Axis labels follow the pattern WHAT (HOW). Each panel says what one point, bar or line is.
+- Section headings in a manuscript and slide titles generally say what is shown ("X is lower in Y"), not only the topic ("Analysis of X"). Don't force it where a plain label reads better.
+- No vague gesture verbs in titles or headings ("follows cell type"). Where one states a finding, name the finding and the direction.
 - No cute, clipped titles ("after hypoxia, more", "resembles none", "fall, not rise"). State both sides of the comparison and the extent when the finding is partial ("in 5 of 15 contrasts, P < 0.05 uncorrected").
 
 ## 5b. Figure legends are short and say what the figure cannot
 
 - A legend does not repeat what is on the figure. Do not walk through colours, symbols, line types or axes; the figure and its own labels carry those. Define an abbreviation or an unusual mark only when the reader cannot work it out.
 - Say what a reader needs to interpret the panel: what one point, bar or row is, what the main pattern is, the statistic that backs it (effect size with interval, n, the test), and the one caveat that changes how to read it.
-- Aim for about half the length of a first draft. A panel gets one or two sentences. The title states the finding.
+- Aim for about half the length of a first draft. A panel gets one or two sentences. The figure title says what the figure shows.
 - Methods, definitions of how something was computed, and secondary numbers go to Methods or the supplement, not the legend.
 - Keep the author's own sentences in a legend unless asked; trim your own.
 

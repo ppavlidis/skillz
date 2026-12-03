@@ -66,7 +66,7 @@ Read as two or three specific outsiders (name their training). Do this lane with
 - What does each take from the abstract alone? Does the body support that reading?
 - Where do they get lost: undefined terms, internal vocabulary, unitless statistics with no reference point, a key idea defined late.
 - One signal explained by several different accounts in different places.
-- Figures: can each panel be read from the figure and legend; do titles state the finding; do points, bars and lines have a stated meaning.
+- Figures: can each panel be read from the figure and legend; do panel titles say what is plotted and figure titles what the figure shows; do points, bars and lines have a stated meaning.
 - Drafting leftovers (`prep/residue.tsv`).
 
 ## fairness

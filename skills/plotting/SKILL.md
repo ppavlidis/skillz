@@ -146,7 +146,7 @@ fk.save(fig, "fig_ph", __file__, inputs=[tsv], out_dir="figures/results", root="
 |---|---|
 | Size and type | 180 mm wide; 8 pt labels and titles, 7 pt ticks and legends, `fk.SMALL` 6.5 for in-panel notes, `fk.TINY` 5.2 for dense gene labels only; panel letters bold 10 pt |
 | No source line or figure title on the page | provenance goes in the `_meta.json` sidecar; this is the manuscript exception to the source-line rule for other figures |
-| Panel titles | short, plain, left-aligned, normal weight; wrap to two lines rather than shrink |
+| Panel titles | say what is plotted so the reader can take it in quickly; short, left-aligned, normal weight; wrap to two lines rather than shrink. The figure title in the legend says what the figure shows |
 | Say what a mark is | on the panel: "one point = one gene", "one bar = one dataset", "dark: P < 0.05"; legend entries carry their counts |
 | Emphasis | the set of interest in an accent colour over everything else in small grey points; a non-significant category as `fk.lighten(accent, 0.6)` |
 | Paired or repeated measures | one thin pale line per unit, the median in the accent colour |
@@ -157,7 +157,7 @@ fk.save(fig, "fig_ph", __file__, inputs=[tsv], out_dir="figures/results", root="
 | Data | one script per figure reading tables from disk; nothing typed in; every output has a sidecar with input hashes |
 | Check | open the rendered PNG and look for collisions, clipped labels and gridlines over marks before reporting |
 
-Figures for reports and slides differ: put the finding in the title, an on-figure legend naming every dot, bar, line and
+Figures for reports and slides differ: the slide or figure title generally says what is shown (don't force it), with an on-figure legend naming every dot, bar, line and
 colour, axis labels in words with which direction is which, and no text under about 9 pt.
 
 ## Lab defaults — what `pavlab_heatmap()` does without you asking
