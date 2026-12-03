@@ -128,6 +128,38 @@ fig.tight_layout()
 fig.savefig("fig.pdf")
 ```
 
+## Manuscript figures (`pavlab_figkit`)
+
+For a paper, build each figure as one matplotlib figure at final print size with `python/pavlab_figkit.py`, not as
+separately rendered panels pasted together. Copy the module into the paper's repository so it builds without the skill.
+
+```python
+import pavlab_figkit as fk
+fig = fk.figure(150)                 # height in mm; width 180 mm
+gs = fig.add_gridspec(2, 2)
+...
+fk.letter(ax, "a")                   # after the panel is drawn
+fk.save(fig, "fig_ph", __file__, inputs=[tsv], out_dir="figures/results", root=".")
+```
+
+| Rule | Detail |
+|---|---|
+| Size and type | 180 mm wide; 8 pt labels and titles, 7 pt ticks and legends, `fk.SMALL` 6.5 for in-panel notes, `fk.TINY` 5.2 for dense gene labels only; panel letters bold 10 pt |
+| No source line or figure title on the page | provenance goes in the `_meta.json` sidecar; this is the manuscript exception to the source-line rule for other figures |
+| Panel titles | short, plain, left-aligned, normal weight; wrap to two lines rather than shrink |
+| Say what a mark is | on the panel: "one point = one gene", "one bar = one dataset", "dark: P < 0.05"; legend entries carry their counts |
+| Emphasis | the set of interest in an accent colour over everything else in small grey points; a non-significant category as `fk.lighten(accent, 0.6)` |
+| Paired or repeated measures | one thin pale line per unit, the median in the accent colour |
+| Gene labels | only a few named genes, ringed, placed by hand in empty space, white box, thin leader line |
+| Intervals | forest rows with the null as a dashed line; series told apart by marker shape and fill as well as colour |
+| Dense scatter | `rasterized=True` for the background points; text stays editable |
+| Statistics | on the panel only what is needed to read it (r, n), stating which points they describe |
+| Data | one script per figure reading tables from disk; nothing typed in; every output has a sidecar with input hashes |
+| Check | open the rendered PNG and look for collisions, clipped labels and gridlines over marks before reporting |
+
+Figures for reports and slides differ: put the finding in the title, an on-figure legend naming every dot, bar, line and
+colour, axis labels in words with which direction is which, and no text under about 9 pt.
+
 ## Lab defaults — what `pavlab_heatmap()` does without you asking
 
 | Default | Reason |
@@ -139,7 +171,7 @@ fig.savefig("fig.pdf")
 | **Z-clipped to ±3** when standardized | one extreme value otherwise dominates the color scale |
 | **Divergent palette: amber-orange → black → sky-blue** (zero anchored at black) | black-at-zero makes near-zero cells visually quiet so the eye is drawn to genuinely high/low cells; both anchors have moderate-high luminance (no near-white extremes that lose dynamic range), matched in brightness so neither side dominates, and survive dim-screen viewing. Named alternates are available — see *Divergent palette variants* below. |
 | **Sequential palette: black-body** (black → red → orange → yellow → white) | brighter cells = higher values, intuitive thermal mapping; CB-friendly luminance ramp |
-| **Correlation diagonal → NA** | the always-1.0 diagonal otherwise eats half the color scale, especially when all off-diagonals are small (e.g. correlations < 0.2) |
+| **Correlation diagonal → NA** | the always-1.0 diagonal otherwise eats half the color scale, especially when all off-diagonals are small (e.g. correlations < 0.2). Standing default (Paul, 2026-10-27): grey it out; `show_diagonal=True` (R `show_diagonal = TRUE`) draws it when it is wanted. The colour range is then set from the off-diagonal values. |
 | **Hide rownames if `nrow > 50`** | unreadable labels are worse than no labels; threshold overridable |
 | **Hide colnames if `ncol > 30`** | column space is tighter than row space; lower threshold |
 | **`angle_col = 45`** | diagonal column labels are readable without dominating |

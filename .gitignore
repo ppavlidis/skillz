@@ -6,3 +6,4 @@ skills/*/.venv/
 skills/*/.pytest_cache/
 skills/*/__pycache__/
 skills/*-workspace/
+*.ttf

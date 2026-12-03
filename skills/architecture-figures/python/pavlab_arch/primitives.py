@@ -125,6 +125,23 @@ def fit_text(
 # Low-level
 # ---------------------------------------------------------------------------
 
+
+def _mut_aspect(ax):
+    """Display aspect of one data unit (px-per-x / px-per-y) so FancyBboxPatch
+    ``round`` corners render as true circles, not ellipses, regardless of the
+    axes' data aspect (fixes the "ugly rounded rectangle" vs Illustrator). Uses
+    figure size + axes position + limits, so no canvas draw is required."""
+    try:
+        fw, fh = ax.figure.get_size_inches()
+        pos = ax.get_position()
+        x0, x1 = ax.get_xlim(); y0, y1 = ax.get_ylim()
+        xr = abs(x1 - x0) or 1.0; yr = abs(y1 - y0) or 1.0
+        px_per_x = (fw * pos.width) / xr
+        px_per_y = (fh * pos.height) / yr
+        return (px_per_x / px_per_y) if px_per_y else 1.0
+    except Exception:
+        return 1.0
+
 def box(
     ax,
     x: float, y: float, w: float, h: float,
@@ -162,6 +179,7 @@ def box(
     ax.add_patch(FancyBboxPatch(
         (x, y), w, h,
         boxstyle=f"round,pad=0.0,rounding_size={radius}",
+        mutation_aspect=_mut_aspect(ax),
         linewidth=lw, edgecolor=ec, facecolor=fc,
         linestyle=linestyle,
     ))
@@ -272,6 +290,7 @@ def stage_box(
     ax.add_patch(FancyBboxPatch(
         (x, y), w, h,
         boxstyle=f"round,pad=0.0,rounding_size={radius}",
+        mutation_aspect=_mut_aspect(ax),
         linewidth=lw, edgecolor=ec, facecolor=fc,
     ))
     main_text = prefix + label
@@ -404,6 +423,7 @@ def stack_box(
     color: str,
     n_cards: int = 3,
     card_offset: float = 0.55,
+    scale: float = 1.0,
 ) -> None:
     """Render an item as a 'pile of experiments with a ticket on top.'
 
@@ -424,6 +444,9 @@ def stack_box(
     pile metaphor is wasted ink (and visually misleading) when
     there's no actual set.
 
+    ``scale`` multiplies both text sizes — bump it for slide-sized
+    figures where the 7.8 pt default reads small.
+
     ``color`` follows the usual actor convention:
         - ``ACCENT`` (blue) when an agent owns the task
         - ``ACCENT_3`` (amber) when a curator decides
@@ -438,12 +461,14 @@ def stack_box(
         ax.add_patch(FancyBboxPatch(
             (x + dx, y + dy), w, h,
             boxstyle="round,pad=0,rounding_size=0.05",
+            mutation_aspect=_mut_aspect(ax),
             linewidth=0.9, edgecolor=color, facecolor=fill, alpha=0.75,
         ))
     # Front card.
     ax.add_patch(FancyBboxPatch(
         (x, y), w, h,
         boxstyle="round,pad=0,rounding_size=0.05",
+        mutation_aspect=_mut_aspect(ax),
         linewidth=1.3, edgecolor=color, facecolor=fill,
     ))
 
@@ -458,11 +483,13 @@ def stack_box(
     ax.add_patch(FancyBboxPatch(
         (tx, ty), tw, th,
         boxstyle="round,pad=0,rounding_size=0.10",
+        mutation_aspect=_mut_aspect(ax),
         linewidth=1.4, edgecolor=color, facecolor="white",
     ))
-    label_fs = fit_text(label, tw, fontsize=7.8, min_fontsize=6.0, ax=ax,
-                        weight="bold")
-    task_fs = fit_text(task, tw, fontsize=6.5, min_fontsize=5.5, ax=ax)
+    label_fs = fit_text(label, tw, fontsize=7.8 * scale,
+                        min_fontsize=6.0 * scale, ax=ax, weight="bold")
+    task_fs = fit_text(task, tw, fontsize=6.5 * scale,
+                       min_fontsize=5.5 * scale, ax=ax)
     ax.text(
         tx + tw / 2, ty + th * 0.66, label,
         ha="center", va="center", color=_p.TEXT,
@@ -496,6 +523,7 @@ def ensemble_proposer(
         ax.add_patch(FancyBboxPatch(
             (x, yi), w, half,
             boxstyle="round,pad=0.0,rounding_size=0.04",
+            mutation_aspect=_mut_aspect(ax),
             linewidth=1.4, edgecolor=color, facecolor=_p.tint(color),
         ))
         fs = fit_text(label, w, fontsize=8.0, min_fontsize=6.0, ax=ax,
@@ -543,6 +571,7 @@ def perf_gauge(
     ax.add_patch(FancyBboxPatch(
         (x, y), w, h,
         boxstyle="round,pad=0,rounding_size=0.04",
+        mutation_aspect=_mut_aspect(ax),
         linewidth=0, edgecolor="none", facecolor=bg,
     ))
     # Raw value bar
@@ -551,6 +580,7 @@ def perf_gauge(
         ax.add_patch(FancyBboxPatch(
             (x, y), fw, h,
             boxstyle="round,pad=0,rounding_size=0.04",
+            mutation_aspect=_mut_aspect(ax),
             linewidth=0, edgecolor="none", facecolor=color,
         ))
     # Curator-corrected overlay
@@ -560,6 +590,7 @@ def perf_gauge(
         ax.add_patch(FancyBboxPatch(
             (x, y + h * 0.18), cw, h * 0.64,
             boxstyle="round,pad=0,rounding_size=0.04",
+            mutation_aspect=_mut_aspect(ax),
             linewidth=1.4, edgecolor=overlay,
             facecolor=overlay, alpha=0.85,
         ))
@@ -619,6 +650,7 @@ def oval(
     ax.add_patch(FancyBboxPatch(
         (x, y), w, h,
         boxstyle=f"round,pad=0.0,rounding_size={rounding}",
+        mutation_aspect=_mut_aspect(ax),
         linewidth=lw, edgecolor=ec, facecolor=fc, linestyle=linestyle,
     ))
     if text:
@@ -1419,6 +1451,7 @@ def container(
     ax.add_patch(FancyBboxPatch(
         (x_lo, y_lo), x_hi - x_lo, y_hi - y_lo,
         boxstyle=f"round,pad=0.0,rounding_size={radius}",
+        mutation_aspect=_mut_aspect(ax),
         linewidth=lw, edgecolor=ec, facecolor=fc, linestyle=linestyle,
     ))
     if label:
@@ -1472,6 +1505,7 @@ def card(
     patch = FancyBboxPatch(
         (x, y), w, h,
         boxstyle=f"round,pad=0,rounding_size={rounding}",
+        mutation_aspect=_mut_aspect(ax),
         facecolor=fill, edgecolor=edge, linewidth=lw,
         linestyle=(0, (3, 2)) if dashed else "solid", zorder=3,
     )

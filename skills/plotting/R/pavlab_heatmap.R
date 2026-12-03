@@ -43,6 +43,9 @@
 #'   to 0 and the palette stays sequential (black-body). Only when there are
 #'   substantial negative correlations (below this threshold) do we fall back
 #'   to the divergent palette. Default -0.1.
+#' @param show_diagonal In `mode = "correlation"` the diagonal of a square
+#'   matrix is set to NA (drawn in `na_color`) so it does not use up the
+#'   colour range. TRUE draws it. Default FALSE.
 #' @param filename If non-NULL, written via pheatmap's filename arg
 #'   (auto-detects format from extension).
 #' @param ... Forwarded to pheatmap::pheatmap.
@@ -66,6 +69,7 @@ pavlab_heatmap <- function(
   angle_col = 45,
   border_color = NA,
   correlation_negative_tolerance = -0.1,
+  show_diagonal = FALSE,
   filename = NULL,
   ...
 ) {
@@ -94,7 +98,7 @@ pavlab_heatmap <- function(
 
   # --- Mode-specific transforms ---
 
-  if (mode == "correlation") {
+  if (mode == "correlation" && !isTRUE(show_diagonal)) {
     if (nrow(mat) == ncol(mat)) {
       diag(mat) <- NA
     } else {

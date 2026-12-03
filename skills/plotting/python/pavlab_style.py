@@ -91,6 +91,12 @@ _PAVLAB_RC: dict[str, object] = {
     # Typography — Helvetica/Arial sans-serif. No DejaVu Sans (not on
     # stock macOS Illustrator — would trigger a font-missing dialog).
     "font.family":        ["Helvetica Neue", "Helvetica", "Arial", "sans-serif"],
+    # The trailing generic "sans-serif" expands through font.sans-serif,
+    # whose matplotlib default is DejaVu-first, so with svg.fonttype none
+    # the SVG font stack leaked "DejaVu Sans". Pin the generic lists too
+    # (same fix as architecture-figures/pavlab_arch/style.py).
+    "font.sans-serif":    ["Helvetica Neue", "Helvetica", "Arial"],
+    "font.monospace":     ["Menlo", "Courier New"],
     "font.size":          13,
     "axes.titlesize":     14,
     "axes.titleweight":   "semibold",

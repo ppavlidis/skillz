@@ -414,6 +414,17 @@ let fall back, and resolves cleanly on a stock Mac Illustrator install. Don't
 set Gill Sans as the global `font.family` — that would put your axis numbers in
 it too.
 
+**Bold / italic Gill actually work.** macOS packs every Gill weight in one
+`GillSans.ttc`, of which matplotlib registers only face 0 (Regular) — so
+`fontweight="bold"` used to silently render *regular*. On import, `style.py`
+now splits the Bold / Italic / Bold-Italic sub-faces out to standalone cached
+fonts (`assets/fontcache/`) and registers them, so
+`display_title(..., fontweight="bold")` (and `style="italic"`) get the real
+face. Needs `fontTools` (optional); without it, behaviour degrades to regular
+Gill / Helvetica as before. Check `style.DISPLAY_FONT_HAS_BOLD` if you depend on
+it. Prefer **bold** Gill for figure/section titles — it is the display face's
+natural weight for headers.
+
 See `examples/sci_palette_example.py` for swatches of both palettes, the two
 schemes, and demo bar/scatter panels in each direction (Gill Sans titles,
 Helvetica axes) — plus a self-contained `sci_palette_index.html` preview.

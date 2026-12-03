@@ -48,6 +48,7 @@ def pavlab_heatmap(
     angle_col: int = 45,
     border_color: str | None = None,           # None = no gridlines
     correlation_negative_tolerance: float = -0.1,
+    show_diagonal: bool = False,
     filename: str | Path | None = None,
     figsize: tuple[float, float] | None = None,
     cmap=None,
@@ -86,6 +87,10 @@ def pavlab_heatmap(
         None = no gridlines (sets linewidths=0).
     correlation_negative_tolerance : float
         See SKILL.md. Default -0.1.
+    show_diagonal : bool
+        In correlation mode the diagonal of a square matrix is set to NA
+        (drawn in na_color) so it does not use up the colour range. Pass
+        True to draw it. Default False.
     filename : str | Path | None
         If provided, the figure is saved via fig.savefig and not shown.
     figsize : (w, h) tuple, optional
@@ -128,7 +133,7 @@ def pavlab_heatmap(
         show_colnames = mat.shape[1] <= colname_threshold
 
     # --- mode-specific transforms ---
-    if mode == "correlation":
+    if mode == "correlation" and not show_diagonal:
         if mat.shape[0] == mat.shape[1]:
             arr = mat.to_numpy(copy=True)
             np.fill_diagonal(arr, np.nan)

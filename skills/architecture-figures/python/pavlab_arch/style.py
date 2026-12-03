@@ -5,6 +5,8 @@ no top/right spines (those are for data axes, not architecture
 diagrams which use ax.set_xticks([]) anyway).
 """
 from __future__ import annotations
+import os
+from pathlib import Path
 import matplotlib.pyplot as plt
 from . import palette as _p
 
@@ -63,6 +65,69 @@ def apply_rcparams() -> None:
 # stock Mac Illustrator install. Don't set this as the global font.family
 # (that would put your axis numbers in Gill Sans too); apply it per-title via
 # display_title() instead.
+def _gill_ttc_path() -> str | None:
+    """Path to a Gill Sans .ttc/.otc collection, if the installed 'Gill Sans'
+    is actually a multi-face collection. macOS ships every Gill weight inside
+    one ``GillSans.ttc`` and matplotlib registers only face 0 (Regular), so a
+    request for bold/italic silently falls back to the regular face."""
+    from matplotlib import font_manager as _fm
+    for f in _fm.fontManager.ttflist:
+        if (f.name in ("Gill Sans", "Gill Sans MT")
+                and str(f.fname).lower().endswith((".ttc", ".otc", ".ttcf"))):
+            return f.fname
+    p = "/System/Library/Fonts/Supplemental/GillSans.ttc"
+    return p if os.path.exists(p) else None
+
+
+def _register_display_faces() -> bool:
+    """Ensure a *real* Gill Sans Bold (and Italic / Bold-Italic) is available
+    to matplotlib, not a regular face masquerading under fontweight='bold'.
+
+    macOS packs all Gill weights in one ``.ttc``; matplotlib only registers the
+    regular face, so ``display_title(..., fontweight='bold')`` renders regular.
+    We split the Bold/Italic/Bold-Italic sub-faces out to standalone cached
+    fonts (once) and register them. Requires ``fontTools`` (optional) — without
+    it we degrade to regular Gill / Helvetica exactly as before. Returns True
+    iff a real bold Gill face is registered afterwards."""
+    from matplotlib import font_manager as _fm
+
+    def _has_bold() -> bool:
+        return any(f.name in ("Gill Sans", "Gill Sans MT")
+                   and (f.weight in (700, "bold")
+                        or (isinstance(f.weight, int) and f.weight >= 600))
+                   for f in _fm.fontManager.ttflist)
+
+    if _has_bold():
+        return True
+    ttc = _gill_ttc_path()
+    if not ttc:
+        return False
+    try:
+        from fontTools.ttLib import TTCollection
+    except Exception:
+        return False  # optional dependency absent — keep prior behaviour
+    # face index -> cached standalone filename (matches the GillSans.ttc order)
+    want = {0: "GillSans-Regular.ttf", 1: "GillSans-Bold.ttf",
+            2: "GillSans-Italic.ttf", 3: "GillSans-BoldItalic.ttf"}
+    cache = Path(__file__).resolve().parents[2] / "assets" / "fontcache"
+    try:
+        cache.mkdir(parents=True, exist_ok=True)
+        coll = None
+        for idx, fname in want.items():
+            out = cache / fname
+            if not out.exists():
+                if coll is None:
+                    coll = TTCollection(ttc)
+                if idx >= len(coll.fonts):
+                    continue
+                coll.fonts[idx].save(str(out))
+            if out.exists():
+                _fm.fontManager.addfont(str(out))
+    except Exception:
+        return _has_bold()
+    return _has_bold()
+
+
 def _resolve_display_font() -> list[str]:
     from matplotlib import font_manager as _fm
     installed = {f.name for f in _fm.fontManager.ttflist}
@@ -73,6 +138,9 @@ def _resolve_display_font() -> list[str]:
     return tail
 
 
+# Register real Gill bold/italic faces (best-effort) BEFORE resolving the family
+# so display_title(..., fontweight="bold") gets an actual bold face.
+DISPLAY_FONT_HAS_BOLD = _register_display_faces()
 DISPLAY_FONT = _resolve_display_font()
 
 

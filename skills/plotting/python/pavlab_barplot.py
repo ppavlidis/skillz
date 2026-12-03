@@ -51,7 +51,8 @@ def wilson_err(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     half   = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
     lo = max(0.0, center - half)
     hi = min(1.0, center + half)
-    return (p - lo, hi - p)
+    # clip: float error leaves p - lo at about -1e-17 when k == 0, and matplotlib rejects a negative yerr
+    return (max(0.0, p - lo), max(0.0, hi - p))
 
 
 # ---------------------------------------------------------------------------

@@ -156,6 +156,11 @@ def _resolve_color(color, n: int):
     if color is None:
         return _BLACK, None, None, None, True  # uniform black → color=
 
+    # A single colour string is uniform, not categorical: np.asarray on a
+    # str is 0-d, and iterating its .tolist() yields one category per char.
+    if isinstance(color, str):
+        return color, None, None, None, True
+
     arr = np.asarray(color)
 
     # Categorical (string / object dtype) → lab accent palette + legend
