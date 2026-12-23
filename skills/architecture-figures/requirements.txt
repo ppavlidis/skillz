@@ -1,0 +1,4 @@
+matplotlib
+numpy
+# optional, autolayout only (also needs the `dot` binary):
+# graphviz

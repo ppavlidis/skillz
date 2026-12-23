@@ -44,9 +44,8 @@ Style conventions established (and reusable for any stack figure):
     they sit next to the arrow but don't visually compete with the
     boxes.
 
-Tech stack drawn from ``~/Dev/gemma-curation-ui`` and the related
-``gemma-curation-agents`` (Python) + Gemma (Java) repos. Some
-artistic license: the exact set of dependencies is illustrative, not
+Tech stack modelled on a curation web application (UI, Python agents,
+Java backend). Some artistic license: the exact set of dependencies is illustrative, not
 exhaustive.
 
 Outputs:

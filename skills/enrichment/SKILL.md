@@ -103,7 +103,7 @@ ranks the gene list accordingly before computing PR-AUC.
 | Set size limits | min 5, max 200 | ermineJ defaults; very small sets are noisy, very large sets are uninformative |
 | Score direction | `higher` | standard interpretation |
 | Permutations | 10,000 | sufficient for FDR thresholds down to ~1e-3 |
-| MF correction | **on** | the whole point of using this method is honest interpretation; see `feedback_go_bloat_and_inference.md` |
+| MF correction | **on** | the whole point of using this method is honest interpretation |
 
 ## Per-set output TSV
 

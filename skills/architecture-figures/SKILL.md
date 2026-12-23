@@ -3,16 +3,13 @@ name: architecture-figures
 description: >
   Matplotlib primitives for hand-authored architecture, methods, pipeline,
   and lifecycle figures in a flat publication-grade style. Ships
-  `pavlab_arch.primitives` — boxes (stage_box for LLM vs deterministic
-  styling, dual_stage_box, stack_box, oval, circle, cylinder, container,
-  and card — a modern rounded card with a soft drop shadow), arrows
-  (lane_arrow, labeled_arrow, arrow), perf_gauge, Gantt primitives
-  (gantt_bar, today_line, variance overlays, two-tier diff), legend_block,
-  ensemble_proposer, and fit_text — plus three palettes (the flat ACCENT
-  default, the modern CARD_* card palette, and colour-blind-safe scientific
-  palettes — Okabe–Ito + Tol muted — on a warm-paper base for data figures),
-  canonical 16:9 / 1:1 / 3:1 layouts, grid_columns helper, and apply_rcparams()
-  / apply_sci_rcparams() for Helvetica + editable-SVG defaults. Use when
+  `pavlab_arch.primitives` — boxes (LLM vs deterministic stage boxes, stacks,
+  cylinders, containers, rounded cards), arrows, perf_gauge, Gantt primitives
+  (bars, today_line, variance overlays, two-tier diff), legend_block,
+  ensemble_proposer and fit_text — plus three palettes (flat ACCENT, modern
+  CARD_*, and colour-blind-safe Okabe–Ito / Tol muted for data figures),
+  canonical 16:9 / 1:1 / 3:1 layouts, and apply_rcparams() /
+  apply_sci_rcparams() for Helvetica + editable-SVG defaults. Use when
   diagramming pipeline architectures, workflow lifecycles, LLM vs deterministic
   stages, surfacing a metric (F1, accuracy) as a bar gauge, or picking a
   colour-blind-safe palette for scatter / bar / line figures.

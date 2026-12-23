@@ -59,9 +59,9 @@ python scripts/extract.py metadata paper.pdf --out paper_meta.json
 
 ```json
 {
-  "title": "The Impact of Multifunctional Genes...",
-  "author": "Gillis, Jesse; Pavlidis, Paul",
-  "doi": "10.1371/journal.pone.0017258",
+  "title": "An Example Article...",
+  "author": "Doe, Jane; Roe, Richard",
+  "doi": "10.1234/example.0001",
   "year": 2011,
   "keywords": null,
   "abstract": null,
@@ -69,7 +69,7 @@ python scripts/extract.py metadata paper.pdf --out paper_meta.json
   "producer": "pdfTeX-1.40.21",
   "created": "2011-02-17",
   "n_pages": 11,
-  "input_file": "gillis2011.pdf",
+  "input_file": "paper.pdf",
   "input_sha256": "a3b4c5...",
   "library": "pymupdf",
   "library_version": "1.24.2",
@@ -111,7 +111,7 @@ block on page 1 if docinfo is absent.
       "type": "Highlight",
       "highlighted_text": "The method outperforms all baselines...",
       "note": null,
-      "author": "pzoot",
+      "author": "reviewer",
       "created": "D:20250115100000Z",
       "color": "#ffff00",
       "rect": [72.0, 240.3, 480.1, 252.8]
@@ -121,7 +121,7 @@ block on page 1 if docinfo is absent.
       "type": "Text",
       "highlighted_text": null,
       "note": "Check this claim against the supplementary.",
-      "author": "pzoot",
+      "author": "reviewer",
       "created": "D:20250115100500Z",
       "color": null,
       "rect": [72.0, 310.0, 86.0, 324.0]

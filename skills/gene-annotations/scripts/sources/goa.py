@@ -202,7 +202,7 @@ def annotations_of_gene(gene_input: str, species: str, direct: bool):
         # idmapping API. For v0.1: tell the user to give us a UniProt accession.
         die(
             f"bare Entrez gene IDs ({gene_input}) are not accepted by GOA's annotation API. "
-            f"Pass UniProtKB:ACCESSION or the gene symbol instead, or use --source gene2go.",
+            f"Pass UniProtKB:ACCESSION or the gene symbol instead.",
             source=SOURCE_NAME,
         )
     elif cls == "ensembl":
@@ -214,13 +214,9 @@ def annotations_of_gene(gene_input: str, species: str, direct: bool):
     else:  # other_prefixed
         gene_product_id = gene_input
 
-    # QuickGO's goUsage only supports {exact, descendants, slim}. There's no
-    # server-side "ancestors" for annotations_of_gene, so v0.1 always returns
-    # direct annotations from QuickGO for this op. Ancestor propagation (the
-    # GO true-path rule) requires client-side hierarchy traversal and is
-    # deferred to v0.2 (it would call into ontology-terms for the term
-    # closure). If the user passed --direct, that matches the v0.1 behavior;
-    # if they didn't, we warn via the extras that propagation wasn't applied.
+    # QuickGO's goUsage only supports {exact, descendants, slim}, so there is no
+    # server-side "ancestors" for this op: fetch direct annotations, then apply
+    # ancestor propagation client-side below unless --direct was given.
     url = f"{QUICKGO_BASE}/annotation/search"
     params = {
         "geneProductId": gene_product_id,

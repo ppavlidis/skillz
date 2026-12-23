@@ -1,7 +1,7 @@
 # gene-annotations
 
 Bidirectional gene ↔ GO term annotation lookups with default child-propagation,
-authoritative sources only (GOA via QuickGO, NCBI gene2go), and full
+authoritative sources only (GOA via QuickGO, GO Consortium GAF files), and full
 provenance per call.
 
 See [`SKILL.md`](SKILL.md) for the full design contract.
@@ -31,16 +31,15 @@ species, sha256s.
 
 ## Why Gemma isn't a default option
 
-Per lab convention recorded in skill memory: Gemma is authoritative for its
-own dataset curation, but it's a *republisher* of upstream GO annotations
-rather than the source of record. For gene-GO annotations the canonical
-sources are GOA (EBI) and NCBI gene2go. This skill deliberately doesn't
-expose Gemma as an option to avoid silently picking the wrong authority.
+Gemma is authoritative for its own dataset curation, but it *republishes*
+upstream GO annotations and is not the source of record. For gene-GO annotations
+the sources are GOA (EBI) and the GO Consortium GAF files. This skill does not
+expose Gemma as an option, to avoid silently picking the wrong authority.
 
 ## Dependencies
 
 - Python 3.9+
-- `requests`, `pandas`
+- `requests`, `pandas`, `obonet` (`gaf` source)
 
 ## Tests
 

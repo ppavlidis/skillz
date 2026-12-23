@@ -234,8 +234,8 @@ abstract fetching step can delegate to it.  The comparison logic
 1. **CrossRef 404 = hallucinated DOI.** CrossRef is the registrar — there is
    no other authority. This is the most reliable signal in the tool.
 2. **Metadata mismatch is also a strong signal.** An LLM sometimes attaches
-   a real DOI to a different (hallucinated) paper. `METADATA_MISMATCH` catches
-   this: the DOI resolves, but the title it resolves to doesn't match.
+   a real DOI to a different (hallucinated) paper. `CHIMERA` and `CORRUPTED`
+   catch this: the DOI resolves, but the title it resolves to doesn't match.
 3. **Personal use; occasional false positives are OK.** The thresholds
    (`TITLE_MATCH = 0.85`) are tuned for low false negatives (don't miss
    hallucinations) at the cost of some false positives (flag borderline-

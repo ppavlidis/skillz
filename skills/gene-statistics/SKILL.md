@@ -134,10 +134,8 @@ with the same GAF and OBO files (sha256-matched).
    of the source files, all filter choices.
 3. **Fail loud.** Empty annotated universe, degenerate term set, missing
    OBO terms — all exit non-zero with a clear message.
-4. **Don't pre-judge evidence quality.** Default to all evidence codes;
-   filtering is opt-in. See
-   [feedback_iea_not_lower_quality.md](../../../.claude/projects/-Users-pzoot-Dev-skillz/memory/feedback_iea_not_lower_quality.md)
-   in user memory.
+4. **Don't pre-judge evidence quality.** Default to all evidence codes (IEA
+   is not lower quality); filtering is opt-in.
 5. **The output's value is the ordering, not the raw scores.** Always
    emit `mf_rank` and `mf_percentile` alongside `mf_score`.
 

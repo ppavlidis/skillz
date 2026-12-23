@@ -1,0 +1,8 @@
+requests
+# optional:
+# bibtexparser    # better BibTeX parsing
+# python-docx     # .docx input
+# pymupdf         # .pdf input (AGPL)
+# pypdf           # .pdf input
+# google-auth     # Google Docs input
+# google-api-python-client

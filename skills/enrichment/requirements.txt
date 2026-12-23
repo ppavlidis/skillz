@@ -1,0 +1,6 @@
+numpy
+pandas
+scipy
+requests
+obonet
+# also runs the sibling gene-set-fetch and gene-statistics skills

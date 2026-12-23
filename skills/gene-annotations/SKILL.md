@@ -3,7 +3,7 @@ name: gene-annotations
 description: >
   Bidirectional gene ↔ GO term annotation lookups: GO term → genes
   (child-propagated by default; --direct overrides), gene → GO terms.
-  Sources: GOA via QuickGO at EBI, NCBI gene2go. Use for "GO terms for
+  Sources: GOA via QuickGO at EBI, GO Consortium GAF files. Use for "GO terms for
   BRCA1", "genes annotated to GO:0006915", "genes in apoptosis GO term",
   "GO annotations for TP53". Distinct from ontology-terms (ontology
   structure) and gene-set-fetch (named catalogs).
@@ -46,18 +46,19 @@ Do **not** trigger for:
 ## Operations
 
 ```bash
-python scripts/annotate.py genes_with_annotation <go_term> [--source goa|gene2go] [--species human|mouse] [--direct] [--limit N]
-python scripts/annotate.py annotations_of_gene  <gene>    [--source goa|gene2go] [--species human|mouse] [--direct]
+python scripts/annotate.py genes_with_annotation <go_term> [--source goa|gaf] [--species human|mouse] [--direct] [--limit N]
+python scripts/annotate.py annotations_of_gene  <gene>    [--source goa|gaf] [--species human|mouse] [--direct]
 ```
 
 - `<go_term>` — compact form (`GO:0006915`) or full OBO URI.
-- `<gene>` — accepts any of:
+- `<gene>` — accepts:
+  - HGNC / MGI symbol (`TP53`)
   - UniProtKB accession with prefix (`UniProtKB:P04637`)
-  - HGNC symbol (`TP53`)
-  - Ensembl gene ID (`ENSG00000141510`)
-  - Entrez gene ID (`7157`, plain digits)
-  - Other prefixed forms QuickGO recognizes (`ENSEMBL:`, `RNAcentral:`, …)
-  - The skill resolves symbols via the UniProt REST API to UniProt accessions.
+  - Ensembl gene ID (`ENSG00000141510`), `goa` source only
+  - Other prefixed forms (`RNAcentral:`, `MGI:`, …), as the source recognizes them
+  - `goa` resolves symbols to UniProt accessions via the UniProt REST API;
+    `gaf` matches the symbol column of the GAF file.
+  - Bare Entrez IDs (`7157`) are rejected by both sources.
 - `--direct` disables child propagation; default is propagated.
 - `--species` defaults to `human`.
 
@@ -73,16 +74,13 @@ python scripts/annotate.py annotations_of_gene  <gene>    [--source goa|gene2go]
 practical for casual lookup. The `gaf` source uses the GO Consortium's
 per-species GAF files (~15 MB each), which contain the same annotations
 filtered to one species, hosted at https://current.geneontology.org/annotations/.
-For users who specifically need NCBI Entrez-keyed annotations, the gene2go
-file can be parsed manually — but for almost everyone, GAF is the right
-choice.
+gene2go is not a `--source` option. Users who specifically need NCBI
+Entrez-keyed annotations have to parse that file themselves.
 
-**Notably absent: Gemma.** Per the lab convention recorded in memory, Gemma
-is *not* authoritative for upstream gene-GO annotations (it's a downstream
-republisher of GOA data); we deliberately don't list `gemma` as a default
-or even optional source here. If a user explicitly wants Gemma's view of
-GO annotations, they should construct that query manually against the
-Gemma API rather than have this skill pretend Gemma is authoritative.
+**Notably absent: Gemma.** Gemma is *not* authoritative for upstream gene-GO
+annotations (it's a downstream republisher of GOA data), so it is not a source
+here. If a user explicitly wants Gemma's view of GO annotations, they should
+query the Gemma API directly.
 
 ## Output schema
 
@@ -90,7 +88,7 @@ Every operation writes a TSV with:
 
 | column | meaning |
 |---|---|
-| `gene_id` | canonical input gene ID — `UniProtKB:X` for GOA, Entrez integer for gene2go |
+| `gene_id` | canonical input gene ID — `UniProtKB:X` (`goa`, human `gaf`) or `MGI:X` (mouse `gaf`) |
 | `gene_symbol` | resolved gene symbol |
 | `gene_uniprot` | UniProt accession (when known) |
 | `gene_entrez` | Entrez ID (when known) |
@@ -101,7 +99,8 @@ Every operation writes a TSV with:
 | `qualifier` | annotation qualifier (`involved_in`, `enables`, `part_of`, `NOT`, etc.) |
 | `propagated` | `true` if the annotation came via a descendant/ancestor; `false` if direct |
 | `species` | `human`, `mouse`, etc. |
-| `source` | which source produced the row (`goa`, `gene2go`) |
+| `source` | which source produced the row (`goa`, `gaf`) |
+| `propagated_from_term_id` | for propagated rows, the directly annotated term; empty otherwise |
 
 ## Sidecar provenance — the `.meta.json`
 
@@ -138,14 +137,12 @@ Every operation writes a TSV with:
 
 - Python 3.9+
 - `requests`, `pandas`
-- `gzip` (stdlib) for gene2go parsing
+- `obonet` (`gaf` source)
 
 ## Design contract
 
-1. **Authoritative sources only.** GOA (EBI) and NCBI gene2go for v0.1.
-   Gemma is *not* a default source for this skill — it's a republisher,
-   not authoritative. See the project memory
-   `feedback_gemma_as_curator_not_authority.md` for rationale.
+1. **Authoritative sources only.** GOA (EBI) and the GO Consortium GAF files.
+   Gemma is *not* a source for this skill: it republishes these annotations.
 2. **No bundled data.** Every fetch is live; cache lives in `~/.cache/`.
 3. **Provenance on every artifact.** sha256 input AND output, source URL,
    propagation flag, species/taxon, evidence codes preserved.
@@ -188,6 +185,6 @@ intersection.
 
 - GOA / QuickGO: https://www.ebi.ac.uk/QuickGO/
 - QuickGO API docs: https://www.ebi.ac.uk/QuickGO/api/
-- NCBI gene2go: https://ftp.ncbi.nlm.nih.gov/gene/DATA/gene2go.gz
+- GAF files: https://current.geneontology.org/annotations/
 - GO evidence codes: http://geneontology.org/docs/guide-go-evidence-codes/
 - UniProt REST (for symbol resolution): https://www.uniprot.org/help/api

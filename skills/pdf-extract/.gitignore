@@ -9,4 +9,5 @@ __pycache__/
 *.annotations.json
 *.meta.json
 *.txt
+!requirements.txt
 !tests/

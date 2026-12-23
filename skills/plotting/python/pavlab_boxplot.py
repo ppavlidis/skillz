@@ -17,7 +17,7 @@ spread cue the box already encodes via its whiskers and IQR, and the
 lab convention is that the box itself does that job. Helpers for
 parameter-estimate plots (forest plots, regression-coefficient charts,
 etc.) WILL carry an error-bar API in the future, following the
-cross-plot rule documented in ``feedback_error_bars_never_sem.md`` —
+cross-plot rule in SKILL.md —
 SD for raw-data charts, 95% CI for parameter-estimate charts, never
 SEM.
 

@@ -2,7 +2,7 @@
 
 Focused ontology operations — immediate parents, immediate children,
 definition, and free-text search — across multiple sources (OLS at EBI,
-Gemma's annotations API). Provenance-stamped outputs in a user cache.
+Gemma's annotations API, OBO files, OntoBee). Provenance-stamped outputs in a user cache.
 
 See [`SKILL.md`](SKILL.md) for the full design contract and trigger phrases.
 
@@ -37,14 +37,14 @@ Each call prints the path of the produced TSV to stdout. A sidecar
 | `term_label` | human-readable name |
 | `ontology` | ontology slug |
 | `relation` | `is_a`/`part_of`/etc. for parents/children; otherwise op name |
-| `source` | `ols` or `gemma` |
+| `source` | `ols`, `gemma`, `obo` or `ontobee` |
 
 Plus operation-specific columns: `definition` for `definition`, `score` for `search`.
 
 ## Dependencies
 
 - Python 3.9+
-- `requests`, `pandas`
+- `requests`, `pandas`, `obonet` (`obo` source)
 
 ## Tests
 

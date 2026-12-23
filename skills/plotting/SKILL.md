@@ -16,9 +16,13 @@ description: >
 
 # plotting
 
-R and Python helpers wrapping `pheatmap` / `seaborn.heatmap` with the lab's
-publication-figure defaults baked in. v0.1 ships `pavlab_heatmap()` in both
-languages.
+R and Python plotting helpers with the lab's publication-figure defaults baked
+in. Both languages have `pavlab_heatmap` (wrapping `pheatmap` /
+`seaborn.heatmap`), `pavlab_scatter`, `pavlab_density`, `pavlab_stripchart` and
+`pavlab_boxplot`. Python only: `pavlab_barplot` (single and paired bars, in
+`python/pavlab_barplot.py`), the house rcParams in `python/pavlab_style.py`
+(`apply_pavlab_style()`, `lighten()`, error-bar kwargs) and `pavlab_figkit` for
+manuscript figures.
 
 ## Why this skill exists
 

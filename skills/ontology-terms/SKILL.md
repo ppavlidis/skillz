@@ -4,7 +4,7 @@ description: >
   Ontology term operations (immediate parents, immediate children,
   definition / label, free-text search) for OBO Foundry biomedical
   ontologies — GO, MONDO, MP, HP, CL, UBERON, DOID, etc. Sources: OLS
-  at EBI (default), Gemma's annotations API. Writes provenance-stamped
+  at EBI (default), Gemma's annotations API, OBO files, OntoBee. Writes provenance-stamped
   TSV + meta.json. Accepts compact IDs (GO:0006915) and OBO URIs. Use
   for ontology term hierarchy, "parents of GO:0006915", "children of
   MONDO:0000408", "definition of MP:0001262", or any OBO term lookup.
@@ -55,11 +55,14 @@ Do **not** trigger for:
 ## The four operations
 
 ```bash
-python scripts/ontology.py parents    <term> [--source ols|gemma] [--ontology auto|<ont>]
-python scripts/ontology.py children   <term> [--source ols|gemma] [--ontology auto|<ont>]
-python scripts/ontology.py definition <term> [--source ols|gemma]
-python scripts/ontology.py search     <query> [--source ols|gemma] [--ontology <ont>] [--limit N]
+python scripts/ontology.py parents    <term> [--source ols|gemma|obo|ontobee] [--ontology auto|<ont>]
+python scripts/ontology.py children   <term> [--source ols|gemma|obo|ontobee] [--ontology auto|<ont>]
+python scripts/ontology.py definition <term> [--source ols|gemma|obo|ontobee]
+python scripts/ontology.py search     <query> [--source ols|gemma|obo|ontobee] [--ontology <ont>] [--limit N]
 ```
+
+`--source` defaults to `ols`. `definition` is not available from `gemma`, and
+`search` with `--source obo` needs `--ontology`.
 
 `<term>` accepts either form:
 - Compact: `GO:0006915`, `MONDO:0000408`, `MP:0001262`
@@ -86,7 +89,7 @@ explicit registry entry. Pass `--ontology <slug>` to override.
 
 ## Sources
 
-No source is "the default" universally — each has a sweet spot:
+`ols` is the CLI default, but each source has a sweet spot:
 
 | Source | Best for | Coverage | parents/children semantics | Version pinning |
 |---|---|---|---|---|
@@ -114,7 +117,7 @@ Every operation writes a TSV with the standard columns:
 | `term_label` | human-readable name (e.g. `apoptotic process`) |
 | `ontology` | ontology slug (e.g. `go`, `mondo`) |
 | `relation` | for parents/children: `is_a`, `part_of`, etc.; otherwise the operation name (`definition`, `search`) |
-| `source` | which source produced this row (`ols`, `gemma`) |
+| `source` | which source produced this row (`ols`, `gemma`, `obo`, `ontobee`) |
 
 The `definition` operation adds a `definition` column (the text definition).
 The `search` operation adds a `score` column (source-specific relevance).
@@ -163,7 +166,6 @@ cache file. `--refresh` forces re-fetch.
 - Python 3.9+
 - `requests`, `pandas` (always)
 - `obonet` (only when `--source obo`)
-- `SPARQLWrapper` is installed but not strictly required (OntoBee source uses raw `requests`)
 
 ## Design contract (read before extending)
 

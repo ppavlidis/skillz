@@ -1,6 +1,7 @@
 ---
 name: scientific-writing
-description: Paul's rules for writing and editing scientific prose: manuscripts, supplements, figure legends and titles, methods, and any text drafted for a paper. Use whenever drafting, rewriting, fact-fixing or reviewing such text, and include these rules in prompts to agents that write it. Complements the humanizer plugin (which removes generic AI tics); this skill holds the content and argument rules Paul has given directly.
+description: >
+  Paul's rules for writing and editing scientific prose: manuscripts, supplements, figure legends and titles, methods, and any text drafted for a paper. Use whenever drafting, rewriting, fact-fixing or reviewing such text, and include these rules in prompts to agents that write it. Complements the humanizer plugin (which removes generic AI tics); this skill holds the content and argument rules Paul has given directly.
 ---
 
 # Scientific writing: Paul's rules

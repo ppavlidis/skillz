@@ -63,9 +63,6 @@ def _run_annotations_of_gene(args) -> Path:
     src = _load_source(args.source)
     if not hasattr(src, "annotations_of_gene"):
         die(f"source {args.source!r} does not implement annotations_of_gene", source=args.source)
-    # v0.1: GOA source always returns DIRECT annotations for this op; the
-    # cache key tag reflects what the user asked for so a future v0.2 that
-    # actually propagates won't collide with v0.1 direct-only artifacts.
     tsv_path, meta_path = cache_paths(
         "annotations_of_gene", args.source, args.gene, args.species,
         propagated=(not args.direct), out=args.out,
