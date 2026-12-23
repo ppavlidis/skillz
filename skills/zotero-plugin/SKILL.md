@@ -1,7 +1,7 @@
 ---
 name: zotero-plugin
 description: >
-  Building, debugging, and releasing Zotero 7–9 plugins. Covers the
+  Building, debugging, and releasing Zotero 7–10 plugins. Covers the
   classic bootstrapped stack (bootstrap.js + plain JS + manifest.json)
   and the TypeScript stack (zotero-plugin-scaffold + zotero-plugin-toolkit).
   Use when creating a Zotero plugin/extension, writing bootstrap.js or
@@ -13,7 +13,7 @@ description: >
 
 # Zotero Plugin Development
 
-Patterns distilled from building multiple production Zotero 7–9 plugins. Apply these from
+Patterns distilled from building multiple production Zotero 7–10 plugins. Apply these from
 the start — most of the hard-won lessons here prevent subtle silent failures that are very
 difficult to debug after the fact.
 
@@ -47,16 +47,28 @@ classic. Match the existing stack; don't migrate without being asked.
       "id": "plugin-name@example.com",
       "update_url": "https://raw.githubusercontent.com/<user>/<repo>/main/updates.json",
       "strict_min_version": "7.0.0",
-      "strict_max_version": "9.*"
+      "strict_max_version": "10.*"
     }
   }
 }
 ```
 
 - `update_url` is **required** — Zotero silently ignores the plugin without it
-- `strict_max_version: "9.*"` covers Zotero 7, 8, and 9 (Zotero 9 released 2026-04-10)
-- Plugin ID must be email-format: `something@example.com`
-- Zotero 9 DOM structure and bootstrap lifecycle are identical to Zotero 8
+- **`strict_max_version` gates loading and must be bumped every major release.** Zotero
+  ships majors fast (9 on 2026-04-10, 10 on 2026-08-17) and uses its own version as the
+  proxy for plugin API compatibility, so a plugin that works fine is still *disabled* when
+  its max is a release behind — that is what "incompatible with Zotero N" almost always
+  means. Currently `"10.*"` (covers 7 through 10). There is no wildcard that survives the
+  next major; check [Zotero N for developers](https://www.zotero.org/support/dev/) and bump
+  it. Bump `updates.json` too, or installed copies never get the compatible build
+- Plugin ID must be email-format: `something@example.com`. `example.com` is fine —
+  IANA-reserved, never resolved by Zotero — but the ID **is** the add-on's identity, so
+  changing it later is breaking: Zotero sees a different add-on, there is no auto-update
+  path from the old one, and the user ends up with both installed. It is also the
+  top-level key of `updates.json` and the extension-proxy filename. Pick it once.
+  (A placeholder address in an *outbound API call* is a different matter — services like
+  NCBI E-utilities ask for a reachable contact so they can warn you before throttling.)
+- Zotero 8, 9 and 10 DOM structure and bootstrap lifecycle are identical to Zotero 7's
 
 ## `bootstrap.js` — standard lifecycle
 
@@ -336,6 +348,19 @@ Zotero.PreferencePanes.register({
 </vbox>
 ```
 
+🛑 **Every pref bound to a text input needs a default in `prefs.js`, even an empty one.**
+Zotero's binding does `elem.value = String(Zotero.Prefs.get(key, true))`. A pref with no
+default reads back `undefined`, so the field displays the literal text **`undefined`** —
+which the user then saves, and your code reads back as a real value. A number input hides
+the bug (it rejects the string and shows empty); a text input does not. Ship a root-level
+`prefs.js` — Zotero loads it via `addon.getResourceURI("prefs.js")` and silently tolerates
+its absence, which is why the omission is easy to miss — and remember to add it to the XPI:
+
+```js
+/* prefs.js, at the plugin root */
+pref("extensions.myplugin.contactEmail", "");
+```
+
 Read prefs with `Zotero.Prefs.get("extensions.myplugin.key", true)` — the trailing `true`
 scopes to the `extensions.` branch. For structured state, JSON-serialize:
 
@@ -350,19 +375,30 @@ or window-local handles — tabs get new IDs on restart.
 For one-off prompts instead of a full pane, `Services.prompt.prompt(window, title, msg, out, …)`
 is fine from a menu command.
 
-## Build & release
+## Build & release — do it in CI
 
-```bash
-# Build XPI (from project root)
-zip -r plugin-name.xpi bootstrap.js manifest.json plugin.js content/ updates.json
+Build and publish from a workflow, not by hand. `git tag vX.Y.Z && git push origin
+vX.Y.Z` should be the whole release ritual; the workflow builds the XPI, attaches it to
+the release (`gh release create/upload` — no third-party action needed) and uploads it as
+an artifact on ordinary pushes.
 
-# Tag and release
-git tag vX.Y.Z && git push --tags
-gh release create vX.Y.Z plugin-name.xpi --title "vX.Y.Z" --notes "..."
-```
+Two guards are worth the lines, both from real failures:
 
-`updates.json` must contain an entry pointing to the GitHub release download URL —
-Zotero checks this URL for auto-updates. Without it, installed plugins never update.
+1. **Tag ⇔ `manifest.json` ⇔ `updates.json` must agree** — same version, `update_link`
+   pointing at this tag, `update_url` pointing at this repo's `main`. A wrong
+   `update_url` fails *silently*: auto-update simply never happens and nothing says so.
+2. **Check the built archive contains the files it must** — a missing icon or script is
+   invisible until someone installs the result.
+
+`zip -r` **appends** to an existing archive, so `rm -f` the output first or a rebuild
+keeps files that were renamed or deleted. Don't put `updates.json` inside the XPI;
+Zotero fetches it over HTTPS.
+
+`updates.json` must contain an entry pointing at the GitHub release download URL —
+Zotero checks it for auto-updates. Give each entry an `applications.zotero` block with
+the current `strict_min_version`/`strict_max_version`: without one, the update manifest
+cannot advertise compatibility and the only way to lift a stale version cap is a new
+release.
 
 ## Keep the README in sync with code changes
 
@@ -391,6 +427,16 @@ when reporting the task as done, so the user knows you checked.
 - Section header: `collapsible-section > div.head > .twisty`
 - No Shadow DOM — regular CSS from `doc.documentElement` applies
 - Zotero renders only the first 5 creators; `div#more-creators-label` is the "N more…" expander
+- Zotero 10 added a `meta-label-<fieldName>` class beside the `fieldname` attribute (both
+  are set); `scss/elements/_infoBox.scss` is byte-identical to 9.0.6, so injected CSS that
+  piggybacks on `.meta-row`'s grid/subgrid still works
+- **Zotero 10 batch editing: an empty `editable-text` does not mean an empty field.**
+  Selecting several regular items renders the Info pane for the whole selection, and a
+  field whose value differs between them is given `value=""` plus a `multiple-values`
+  attribute and a "Multiple" placeholder. Anything that hides, skips, or reports on empty
+  fields must check `hasAttribute("multiple-values")` first, or it acts on rows that hold
+  data. Creators are skipped entirely in batch mode. `ZoteroPane.getSelectedItems()`
+  returns all of them, so derive item type from the selection, not `items[0]` alone
 
 ## Tab internals (for plugins that work with reader tabs)
 
@@ -438,7 +484,20 @@ time. Never hardcode these strings; read them from `config` in TS code.
 
 - `npm start` → `zotero-plugin serve` — dev Zotero with hot reload
 - `npm run build` → `zotero-plugin build && tsc --noEmit` — builds the XPI into `.scaffold/build/`
-- `npm run release` → `zotero-plugin release` — tags, builds, pushes GitHub release
+- `npm run release` → `zotero-plugin release` — branches on CI (per its own doc
+  comment): **not** CI → bump version, git commit, tag, push; **in** CI → no bump, no
+  git, create release `v${package.json version}` with the xpi, then create-or-update the
+  release on the `release` tag with `update.json`. Defaults: `release.github.enable:
+  "ci"`, `updater: "release"`; reads `process.env.GITHUB_TOKEN`. The version lives in
+  `package.json`, and `strict_max_version` in `addon/manifest.json`
+
+🛑 **On a fork, GitHub Actions does not fire at all** until the owner enables it in the
+web UI (Actions tab → "I understand my workflows, go ahead and enable them"). The API
+lies convincingly: `gh workflow list` shows workflows "active" and
+`repos/:owner/:repo/actions/permissions` returns `enabled: true`, while
+`actions/runs` `total_count` stays **0** through every push and tag. Check the run count,
+not the permissions endpoint. Until it is enabled, publish by hand from the local build —
+`npm run build` then `gh release create` for both the version tag and the `release` tag.
 - `npm run lint:fix` — prettier + eslint
 
 ## `hooks.ts` — the dispatch layer
