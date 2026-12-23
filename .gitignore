@@ -7,3 +7,7 @@ skills/*/.pytest_cache/
 skills/*/__pycache__/
 skills/*-workspace/
 *.ttf
+
+# personal, per-machine notes read by some skills (never commit)
+skills/*/local.md
+skills/*/local.*

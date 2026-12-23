@@ -25,6 +25,9 @@ My collection of Claude-and-friends skills, agents, and bits.
 - [manuscript-preflight](skills/manuscript-preflight/SKILL.md) — Pre-submission audit of your own manuscript against its code, data and sources: numbers, code, statistics, data, references, attribution, clarity, fairness and completeness, with one report and a task table. A standard-library script prepares numbered text, input hashes and lists of drafting leftovers, numbers and citations.
 - [manuscript-critique](skills/manuscript-critique/SKILL.md) — Reviewer-style criticism of the argument: independent reviewer roles, alternative explanations, missing controls, strongest case against, and what did not change the answer. Install alongside manuscript-preflight, whose script and report format it uses.
 - [scientific-writing](skills/scientific-writing/SKILL.md) — Content and argument rules for writing and editing scientific prose: only the point, say it once, no causal verbs for associations, no internal jargon, accuracy, and how to edit someone else's text.
+- [forensic-review](skills/forensic-review/SKILL.md) — Post-publication check of someone else's published paper: status, supplements, commentary, code and data, then the audit lanes of manuscript-preflight (install alongside it). Stops to ask how deep to go.
+- [gene-list-check](skills/gene-list-check/SKILL.md) — Where a gene list sits on differential-expression priors, and its overlap with configured gene sets (for example confounder signatures). Bring your own reference tables; none are distributed.
+- [image-gallery](skills/image-gallery/SKILL.md) — Turn a folder of images or screenshots into one self-contained HTML gallery. macOS only (`sips`).
 
 ## Installing a skill
 
