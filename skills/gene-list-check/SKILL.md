@@ -36,6 +36,19 @@ Tables are tab-separated, optionally gzipped, with `#` comment lines allowed. `-
 - `fraction_priors`: the same idea as a fraction of contrasts, with a threshold.
 - `axis`: one row per gene in the background. `sets` are 0/1 membership columns, `sizes` are continuous scores. The three covariate columns are needed for the adjusted odds ratio.
 
+### Getting a DE prior
+
+**Start with the published one.** Crow et al. 2019 (*PNAS*, doi:10.1073/pnas.1802973116) ranks human genes by how often they are differentially expressed. Download `DE_Prior.txt` from <https://github.com/maggiecrow/DEprior> and point a config at it:
+
+```json
+{"root": "~/de-prior",
+ "priors": [{"name": "Crow 2019", "path": "DE_Prior.txt", "symbol": "Gene_Name", "value": "DE_Prior_Rank"}]}
+```
+
+**Or build your own** for a tissue or assay: collect differential-expression hit lists from many unrelated studies, count for each gene the number of lists it appears in, and rank the genes (0 to 1). Include the genes that never appear, and leave out studies of the question you are testing.
+
+**Gene sets and scores** (the `axis` section) are your own: any table with one row per gene, for example genes associated with a confounder you care about.
+
 ## Reporting
 - DE prior: median of hits against the rest, and share in the top decile, for each prior.
 - Sets: `overlap` and `set_size` columns, odds ratio, and the odds ratio adjusted for expression, DE prior and gene length.
